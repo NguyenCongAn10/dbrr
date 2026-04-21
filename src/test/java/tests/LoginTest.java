@@ -156,7 +156,7 @@ public class LoginTest {
     // =============================
     @AfterClass
     public void saveReport() throws Exception {
-        ExcelWriter.save();
-        System.out.println("Xuất file result.xlsx thành công!");
+        ExcelWriter.save("TestLogin.xlsx");
+        System.out.println("Xuất file TestLogin.xlsx thành công!");
     }
 }

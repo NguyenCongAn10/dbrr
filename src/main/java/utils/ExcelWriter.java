@@ -11,8 +11,8 @@ public class ExcelWriter {
     public static Sheet sheet = workbook.createSheet("Result");
     public static int rowNum = 1;
 
-    // 👉 tạo header (chỉ chạy 1 lần)
-    public static void createHeader(){
+    // Cho LoginTest (để tương thích)
+    public static void createHeader() {
         Row header = sheet.createRow(0);
 
         String[] cols = {
@@ -25,25 +25,35 @@ public class ExcelWriter {
         }
     }
 
-    // 👉 ghi từng dòng
+    // Cho AddEmployeeTest (reset workbook và tạo header tuỳ chỉnh)
+    public static void resetAndCreateHeader(String... cols) {
+        workbook = new XSSFWorkbook();
+        sheet = workbook.createSheet("Result");
+        rowNum = 1;
+        Row header = sheet.createRow(0);
+        for(int i=0; i<cols.length; i++) {
+            header.createCell(i).setCellValue(cols[i]);
+        }
+    }
+
+    // Cho LoginTest
     public static void writeRow(String module, String tcId,
                                 String user, String pass,
                                 String expected, String actual, String status){
-
-        Row row = sheet.createRow(rowNum++);
-
-        row.createCell(0).setCellValue(module);
-        row.createCell(1).setCellValue(tcId);
-        row.createCell(2).setCellValue(user);
-        row.createCell(3).setCellValue(pass);
-        row.createCell(4).setCellValue(expected);
-        row.createCell(5).setCellValue(actual);
-        row.createCell(6).setCellValue(status);
+        writeRowDynamic(module, tcId, user, pass, expected, actual, status);
     }
 
-    // 👉 lưu file
+    // Cho AddEmployeeTest (ghi số lượng cột linh hoạt)
+    public static void writeRowDynamic(String... data) {
+        Row row = sheet.createRow(rowNum++);
+        for(int i=0; i<data.length; i++) {
+            row.createCell(i).setCellValue(data[i] != null ? data[i] : "");
+        }
+    }
+
+    // Sửa lỗi: Cập nhật filename
     public static void save(String filename) throws Exception{
-        FileOutputStream fos = new FileOutputStream("filename.xlsx");
+        FileOutputStream fos = new FileOutputStream(filename); // Sửa từ "filename.xlsx" sang filename
         workbook.write(fos);
         fos.close();
         workbook.close();
